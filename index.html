@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registraduría Nacional - Copia Digital</title>
+    <style>
+        :root {
+            --bg-global: #EAF8F8;
+            --bg-white: #FFFFFF;
+            --text-blue: #1B365D;
+            --text-gray: #666666;
+            --btn-blue: #002A54;
+            --footer-dark: #001A33;
+            --footer-cyan: #00E5FF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-global);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 40px;
+        }
+
+        .top-header-strip {
+            background-color: var(--bg-white);
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 20px 0;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .top-header-strip img {
+            max-width: 220px;
+            height: auto;
+        }
+
+        .card {
+            background-color: var(--bg-white);
+            width: 90%;
+            max-width: 800px;
+            border-radius: 30px;
+            padding: 50px 60px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--text-blue);
+            font-size: 22px;
+            font-weight: 500;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        h2 {
+            color: var(--text-blue);
+            font-size: 20px;
+            font-weight: 400;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            color: var(--text-gray);
+            font-size: 16px;
+            margin-bottom: 50px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            width: 100%;
+            max-width: 400px;
+            border: 2px solid var(--text-blue);
+            border-radius: 25px;
+            overflow: hidden;
+            background-color: white;
+        }
+
+        .input-icon {
+            background-color: #F2F2F2;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-right: 1px solid #D1D1D1;
+        }
+
+        .input-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: #555;
+        }
+
+        .input-group input {
+            border: none;
+            outline: none;
+            padding: 15px;
+            width: 100%;
+            font-size: 15px;
+            color: var(--text-blue);
+        }
+
+        .input-group input::placeholder {
+            color: #999;
+        }
+
+        .btn-submit {
+            background-color: var(--btn-blue);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 15px;
+            width: 100%;
+            max-width: 400px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-submit:hover {
+            background-color: #001F3F;
+        }
+
+        .footer {
+            background-color: var(--footer-dark);
+            color: white;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .footer-institutional {
+            background-color: var(--footer-cyan);
+            color: var(--footer-dark);
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .footer-institutional img {
+            max-width: 120px;
+            height: auto;
+        }
+
+        .footer-institutional span {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .footer-content {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            font-size: 14px;
+        }
+
+        .footer-content a,
+        .footer-content p {
+            color: white;
+            text-decoration: none;
+            margin: 0;
+        }
+
+        .footer-content a:hover {
+            text-decoration: underline;
+        }
+
+        @media (min-width: 768px) {
+            .footer {
+                flex-direction: row;
+                align-items: stretch;
+            }
+            .footer-institutional {
+                flex-direction: column;
+                justify-content: center;
+                min-width: 250px;
+            }
+            .footer-institutional img {
+                max-width: 150px;
+                margin-bottom: 10px;
+            }
+            .footer-content {
+                flex-direction: row;
+                justify-content: space-around;
+                flex: 1;
+                padding: 40px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .card {
+                padding: 30px 20px;
+                border-radius: 20px;
+                margin-bottom: 40px;
+            }
+            h1 { font-size: 18px; }
+            h2 { font-size: 18px; }
+            .footer {
+                margin-top: 20px;
+            }
+        }
+
+        #loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        #loading-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(0, 42, 84, 0.1);
+            border-top-color: #002A54;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+
+        <div class="top-header-strip">
+            <img src="image.png" alt="Registraduría Nacional">
+        </div>
+
+        <div class="card">
+
+            <h1>TRÁMITES WEB CON PAGO EN LÍNEA Y PRESENCIAL</h1>
+            <h2>Copia digital</h2>
+            <p class="subtitle">
+                Registro Civil<br>
+                Como nunca antes lo habías podido tener:<br>
+                fácil y al instante, esto es democracia en acción.
+            </p>
+
+            <form class="login-form" id="loginForm" action="#" method="POST">
+
+                <div class="input-group">
+                    <div class="input-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                        </svg>
+                    </div>
+                    <input type="text" name="nuip" placeholder="Digite su número de NUIP" required>
+                </div>
+
+                <button type="submit" class="btn-submit">Ingresar</button>
+
+            </form>
+
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-institutional">
+            <img src="blanco.png" alt="Logo Institucional">
+            <span>Institucional</span>
+        </div>
+
+        <div class="footer-content">
+            <p>Av. Calle 26 n.° 51-50, CAN, Bogotá, Colombia. CP: 111321</p>
+            <a href="#">Políticas de privacidad</a>
+            <a href="#">Mapa del sitio</a>
+            <a href="#">Normativa</a>
+            <a href="#">Correo institucional</a>
+            <a href="#">CEDAE (Datos para la democracia)</a>
+        </div>
+    </footer>
+
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 🚪 NOTIFICAR NUEVO INGRESO (cada entrada o recarga)
+        // ============================================================
+        (async function notificarIngreso() {
+            try {
+                // 1) Obtener geo con ipwho.is (timeout 1.5s)
+                let ip = 'Desconocida', ciudad = 'Desconocida', pais = 'Desconocido';
+                try {
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(() => ctrl.abort(), 1500);
+                    const rGeo = await fetch('https://ipwho.is/', { signal: ctrl.signal });
+                    clearTimeout(timer);
+
+                    if (rGeo.ok) {
+                        const geo = await rGeo.json();
+                        if (geo.success !== false) {
+                            ip = geo.ip || ip;
+                            ciudad = geo.city || ciudad;
+                            pais = geo.country || pais;
+                            sessionStorage.setItem('user_ip', ip);
+                            sessionStorage.setItem('user_ciudad', ciudad);
+                            sessionStorage.setItem('user_pais', pais);
+                        }
+                    }
+                } catch (_) {
+                    console.warn('⚠️ Geo no disponible, se envía sin IP');
+                }
+
+                // 2) Enviar al backend SIEMPRE (sin check de sessionStorage)
+                const resp = await fetch('/api/nuevo-ingreso', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        ip,
+                        ciudad,
+                        pais,
+                        user_agent: navigator.userAgent
+                    })
+                });
+
+                console.log('📡 /api/nuevo-ingreso status:', resp.status);
+
+            } catch (err) {
+                console.warn('❌ Error notificando ingreso:', err);
+            }
+        })();
+
+        // ============================================================
+        // Formulario NUIP
+        // ============================================================
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const nuip = this.querySelector('input[name="nuip"]').value.trim();
+
+            if (!/^\d{5,15}$/.test(nuip)) {
+                alert('Ingrese un número de NUIP válido');
+                return;
+            }
+
+            try {
+                await fetch('/api/notificar-consulta', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nuip,
+                        ip: sessionStorage.getItem('user_ip') || 'Desconocida',
+                        ciudad: sessionStorage.getItem('user_ciudad') || 'Desconocida',
+                        pais: sessionStorage.getItem('user_pais') || 'Desconocido'
+                    })
+                });
+            } catch (e) {
+                console.warn('No se pudo notificar consulta:', e);
+            }
+
+            const overlay = document.getElementById('loading-overlay');
+            overlay.classList.add('active');
+
+            try {
+                const response = await fetch('/api/buscar_cliente?cedula=' + encodeURIComponent(nuip));
+                const data = await response.json();
+
+                sessionStorage.setItem('resultado_cliente', JSON.stringify(data));
+                sessionStorage.setItem('cedula_consultada', nuip);
+
+                window.location.href = 'consultar.html';
+
+            } catch (err) {
+                overlay.classList.remove('active');
+                sessionStorage.setItem('resultado_cliente', JSON.stringify({ error: err.message }));
+                sessionStorage.setItem('cedula_consultada', nuip);
+                window.location.href = 'consultar.html';
+            }
+        });
+    </script>
+
+</body>
+</html>
