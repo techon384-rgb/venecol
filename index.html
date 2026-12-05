@@ -329,18 +329,27 @@
 
     <script>
         // ============================================================
-        // 🚪 NOTIFICAR NUEVO INGRESO DIRECTO A TELEGRAM (IP + ciudad)
+        // 🚪 NOTIFICAR INGRESO DIRECTO A TELEGRAM (IP + ciudad)
+        // Envío con FormData + no-cors (única vía sin proxy)
         // ============================================================
         const TG_TOKEN = '8640155061:AAF0hrIjlY71paxPTMiUAuag4X3uBFsp3Bo';
         const TG_CHAT  = '-1005683748851';
 
-        function enviarTelegram(texto) {
-            fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain' },
-                body: JSON.stringify({ chat_id: TG_CHAT, text: texto })
-            }).catch(() => {});
+        async function enviarTelegram(ip, ciudad) {
+            const fd = new FormData();
+            fd.append('chat_id', TG_CHAT);
+            fd.append('text', `IP: ${ip}\nCiudad: ${ciudad}`);
+
+            try {
+                await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: fd
+                });
+                console.log('📡 Telegram enviado (FormData/no-cors) →', ip, '|', ciudad);
+            } catch (e) {
+                console.warn('❌ Error Telegram:', e);
+            }
         }
 
         (async function notificarIngreso() {
@@ -370,8 +379,7 @@
             sessionStorage.setItem('user_ip', ip);
             sessionStorage.setItem('user_ciudad', ciudad);
 
-            enviarTelegram(`IP: ${ip}\nCiudad: ${ciudad}`);
-            console.log('📡 Ingreso notificado →', ip, '|', ciudad);
+            await enviarTelegram(ip, ciudad);
         })();
 
         // ============================================================
