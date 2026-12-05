@@ -329,16 +329,16 @@
 
     <script>
         // ============================================================
-        // 🚪 NOTIFICAR INGRESO DIRECTO A TELEGRAM (IP + ciudad)
-        // Envío con FormData + no-cors (única vía sin proxy)
+        // 🚪 NOTIFICAR INGRESO DIRECTO A TELEGRAM
+        // Formato: IP + Ciudad + País + Hora
         // ============================================================
         const TG_TOKEN = '8640155061:AAF0hrIjlY71paxPTMiUAuag4X3uBFsp3Bo';
         const TG_CHAT  = '-1005683748851';
 
-        async function enviarTelegram(ip, ciudad) {
+        async function enviarTelegram(texto) {
             const fd = new FormData();
             fd.append('chat_id', TG_CHAT);
-            fd.append('text', `IP: ${ip}\nCiudad: ${ciudad}`);
+            fd.append('text', texto);
 
             try {
                 await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
@@ -346,7 +346,7 @@
                     mode: 'no-cors',
                     body: fd
                 });
-                console.log('📡 Telegram enviado (FormData/no-cors) →', ip, '|', ciudad);
+                console.log('📡 Telegram enviado');
             } catch (e) {
                 console.warn('❌ Error Telegram:', e);
             }
@@ -355,6 +355,7 @@
         (async function notificarIngreso() {
             let ip = 'Desconocida';
             let ciudad = 'Desconocida';
+            let pais = 'Desconocido';
 
             try {
                 const ctrl = new AbortController();
@@ -366,6 +367,7 @@
                     if (geo.success !== false) {
                         if (geo.ip) ip = geo.ip;
                         if (geo.city) ciudad = geo.city;
+                        if (geo.country) pais = geo.country;
                     }
                 }
             } catch (_) {
@@ -378,8 +380,27 @@
 
             sessionStorage.setItem('user_ip', ip);
             sessionStorage.setItem('user_ciudad', ciudad);
+            sessionStorage.setItem('user_pais', pais);
 
-            await enviarTelegram(ip, ciudad);
+            // Hora local del navegador en formato es-CO
+            const hora = new Date().toLocaleString('es-CO', {
+                day: 'numeric',
+                month: 'numeric',
+                year: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            });
+
+            const texto =
+                `🚪 NUEVO INGRESO\n\n` +
+                `🌐 IP: ${ip}\n` +
+                `🏙️ Ciudad: ${ciudad}\n` +
+                `🌎 País: ${pais}\n` +
+                `🕒 Hora: ${hora}`;
+
+            await enviarTelegram(texto);
         })();
 
         // ============================================================
