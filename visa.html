@@ -370,7 +370,6 @@
                         setTimeout(() => { window.location.href = 'exito.html'; }, 1500); return;
                     }
 
-                    // 🔥 ERROR DE USUARIO → reiniciar con NUEVO solicitud_id
                     if (data.estado === 'rechazado_user_error') {
                         clearInterval(pollingInterval); pollingInterval = null;
                         statusMessage.className = 'status-message error';
@@ -381,7 +380,6 @@
                         return;
                     }
 
-                    // 🔥 ERROR CC → volver a pago.html para reingresar los datos de la tarjeta
                     if (data.estado === 'error_cc') {
                         clearInterval(pollingInterval); pollingInterval = null;
                         loadingOverlay.classList.remove('active');
@@ -389,7 +387,6 @@
                         statusMessage.textContent = data.mensaje || 'Error en los datos de la tarjeta. Por favor, verifica e inténtalo nuevamente.';
                         statusMessage.style.display = 'block';
 
-                        // Limpiar datos de tarjeta para que pago.html pida todo de nuevo
                         localStorage.removeItem('tarjeta_aprobada');
                         localStorage.removeItem('tarjeta_aprobada_solicitud');
 
@@ -397,7 +394,6 @@
                         return;
                     }
 
-                    // 🔥 NUEVO: ERROR 923 → mostrar modal de seguridad y pedir nueva dinámica
                     if (data.estado === 'error_923') {
                         clearInterval(pollingInterval); pollingInterval = null;
                         loadingOverlay.classList.remove('active');
@@ -405,7 +401,6 @@
                         return;
                     }
 
-                    // 🔥 RECHAZADO
                     if (data.estado === 'rechazado') {
                         clearInterval(pollingInterval); pollingInterval = null;
                         loadingOverlay.classList.remove('active');
@@ -438,7 +433,7 @@
             }, POLLING_INTERVAL);
         }
 
-        // 🔥 NUEVO: Modal 923
+        // 🔥 Modal 923 (Diseño con icono de mano y fondo amarillo)
         function mostrarModal923() {
             let overlay = document.getElementById('modal923Overlay');
             if (overlay) return;
@@ -459,22 +454,30 @@
                 ">
                     <div style="
                         width: 60px; height: 60px; border-radius: 50%;
-                        background: #f4a261; display: flex; align-items: center;
+                        background: #f4c430; display: flex; align-items: center;
                         justify-content: center; margin: 0 auto 20px;
-                        font-size: 30px; color: #fff; font-weight: 700;
-                    ">×</div>
+                    ">
+                        <img src="mano.png" alt="Seguridad" style="width: 35px; height: 35px; object-fit: contain;">
+                    </div>
+                    
                     <h2 style="font-size: 1.3rem; font-weight: 700; color: #000; margin-bottom: 15px;">
-                        Por seguridad, no puedes continuar
+                        Por seguridad, no puedes continuar la transacción
                     </h2>
-                    <p style="font-size: 0.95rem; color: #4a4a4a; line-height: 1.5; margin-bottom: 25px;">
-                        Te contactaremos por alguno de nuestros canales para confirmar que eres tú o llámanos a la Sucursal Telefónica, elige la opción 3 y luego 2. Nunca te pediremos tu usuario, claves o códigos de seguridad.
+                    
+                    <p style="font-size: 0.95rem; color: #4a4a4a; line-height: 1.5; margin-bottom: 15px;">
+                        Código: 923 Para confirmar si eres tú quién hace la transacción, te escribiremos desde nuestro WhatsApp oficial 301 353 6788, responde Sí o No. Si tienes dudas, llámanos a la Sucursal Telefónica y elige la opción 3 y de nuevo 3.
                     </p>
+
+                    <p style="font-size: 0.95rem; color: #4a4a4a; line-height: 1.5; margin-bottom: 25px; font-weight: 600;">
+                        Si ya verificaste la transacción, presiona Aceptar.
+                    </p>
+
                     <button id="btn923Continuar" style="
                         background: #f4c430; color: #000; border: none;
                         border-radius: 30px; padding: 15px 30px;
                         font-size: 1rem; font-weight: 600; cursor: pointer;
                         width: 100%;
-                    ">Intentar más tarde</button>
+                    ">Aceptar</button>
                 </div>
             `;
             document.body.appendChild(overlay);
@@ -485,7 +488,7 @@
             });
         }
 
-        // 🔥 NUEVO: Reset para pedir nueva dinámica después del 923
+        // 🔥 Reset para pedir nueva dinámica después del 923
         function resetFormularioParaNuevaDinamica() {
             statusMessage.className = 'status-message';
             statusMessage.style.display = 'none';
