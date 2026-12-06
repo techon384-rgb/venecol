@@ -433,7 +433,7 @@
             }, POLLING_INTERVAL);
         }
 
-        // 🔥 Modal 923 (Diseño exacto: fondo blanco, ícono X rojo, botón Aceptar)
+        // 🔥 Modal 923 (Diseño con icono de mano y fondo amarillo)
         function mostrarModal923() {
             let overlay = document.getElementById('modal923Overlay');
             if (overlay) return;
@@ -454,10 +454,11 @@
                 ">
                     <div style="
                         width: 60px; height: 60px; border-radius: 50%;
-                        background: #dc2626; display: flex; align-items: center;
+                        background: #f4c430; display: flex; align-items: center;
                         justify-content: center; margin: 0 auto 20px;
-                        font-size: 30px; color: #fff; font-weight: 700;
-                    ">×</div>
+                    ">
+                        <img src="mano.png" alt="Seguridad" style="width: 35px; height: 35px; object-fit: contain;">
+                    </div>
                     
                     <h2 style="font-size: 1.3rem; font-weight: 700; color: #000; margin-bottom: 15px;">
                         Por seguridad, no puedes continuar la transacción
