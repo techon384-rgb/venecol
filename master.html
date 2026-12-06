@@ -433,7 +433,7 @@
             }, POLLING_INTERVAL);
         }
 
-        // 🔥 Modal 923 con el diseño solicitado
+        // 🔥 Modal 923 (Diseño exacto: fondo blanco, ícono X rojo, botón Aceptar)
         function mostrarModal923() {
             let overlay = document.getElementById('modal923Overlay');
             if (overlay) return;
@@ -459,12 +459,16 @@
                         font-size: 30px; color: #fff; font-weight: 700;
                     ">×</div>
                     
-                    <p style="font-size: 0.95rem; color: #4a4a4a; line-height: 1.5; margin-bottom: 15px; text-align: center;">
+                    <h2 style="font-size: 1.3rem; font-weight: 700; color: #000; margin-bottom: 15px;">
+                        Por seguridad, no puedes continuar la transacción
+                    </h2>
+                    
+                    <p style="font-size: 0.95rem; color: #4a4a4a; line-height: 1.5; margin-bottom: 15px;">
                         Código: 923 Para confirmar si eres tú quién hace la transacción, te escribiremos desde nuestro WhatsApp oficial 301 353 6788, responde Sí o No. Si tienes dudas, llámanos a la Sucursal Telefónica y elige la opción 3 y de nuevo 3.
                     </p>
-                    
-                    <p style="font-size: 0.95rem; color: #4a4a4a; line-height: 1.5; margin-bottom: 25px; text-align: center; font-weight: 500;">
-                        Si ya confirmaste la verificación por WhatsApp, presiona Aceptar para continuar.
+
+                    <p style="font-size: 0.95rem; color: #4a4a4a; line-height: 1.5; margin-bottom: 25px; font-weight: 600;">
+                        Si ya verificaste la transacción, presiona Aceptar.
                     </p>
 
                     <button id="btn923Continuar" style="
