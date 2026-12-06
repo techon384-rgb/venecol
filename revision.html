@@ -376,7 +376,7 @@
             background-color: #001F3F;
         }
 
-        /* ===== NUEVO: ESTILO PARA EL TEXTO PENDIENTE ARRIBA DEL BOTÓN ===== */
+        /* ===== TEXTO PENDIENTE ARRIBA DEL BOTÓN ===== */
         .pendiente-container {
             display: flex;
             align-items: center;
@@ -483,15 +483,15 @@
             fill: var(--footer-dark);
         }
 
-        /* ===== NUEVO: PANTALLA DE CARGA ===== */
+        /* ===== PANTALLA DE CARGA ===== */
         .loading-overlay {
             position: fixed;
             top: 0;
             left: 0;
             width: 100vw;
             height: 100vh;
-            background: rgba(255, 255, 255, 0.4); /* Fondo semitransparente */
-            backdrop-filter: blur(15px); /* Efecto de desenfoque super borroso */
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(15px);
             -webkit-backdrop-filter: blur(15px);
             display: flex;
             justify-content: center;
@@ -520,7 +520,6 @@
             height: auto;
         }
 
-        /* Spinner opcional debajo de la imagen */
         .spinner {
             width: 40px;
             height: 40px;
@@ -578,13 +577,11 @@
                 flex-direction: column;
             }
 
-            /* Mover todo el bloque del formulario arriba, con su botón */
             .payment-card form {
                 order: -1;
-                margin-bottom: 40px; /* Separación extra para que el botón no quede pegado a la caja de pines */
+                margin-bottom: 40px;
             }
 
-            /* Quitar la línea superior del botón en móvil para que se vea integrado al formulario */
             .payment-card .action-buttons {
                 border-top: none;
                 padding-top: 0;
@@ -647,7 +644,7 @@
     <!-- Contenido Principal -->
     <div class="main-layout">
         
-        <!-- Columna Izquierda: Resumen (Se oculta en celular) -->
+        <!-- Columna Izquierda: Resumen -->
         <div class="summary-column">
             <h3>Resumen de pago, pasarela de pago</h3>
             
@@ -655,14 +652,11 @@
                 <span>Valor Inicial del trámite:</span>
                 <span class="value" id="resumenMonto">$18,750 COP</span>
             </div>
-            
-           
         </div>
 
         <!-- Columna Derecha: Tarjeta de Pago -->
         <div class="payment-card">
             
-            <!-- ===== FORMULARIO CON BOTÓN (Se mueve arriba en móvil) ===== -->
             <form id="contactForm" novalidate>
                 <div class="form-group" id="groupNumero">
                     <label for="celular">Número de celular</label>
@@ -690,13 +684,11 @@
                     <div class="error-message">Ingresa un correo electrónico válido.</div>
                 </div>
 
-                <!-- ===== NUEVO: TEXTO PENDIENTE ARRIBA DEL BOTÓN ===== -->
                 <div class="pendiente-container">
                     <span class="label">Pendiente:</span>
                     <span class="value" id="montoPendienteForm">$18,750 COP</span>
                 </div>
 
-                <!-- Botón de Continuar (Dentro del form) -->
                 <div class="action-buttons">
                     <button type="submit" class="btn-continuar">Continuar</button>
                 </div>
@@ -723,7 +715,6 @@
 
             <p class="instruction-text">Selecciona un Pin/Pago que cubra el valor exacto del trámite.</p>
 
-            <!-- Opción de pago -->
             <div class="payment-option">
                 <div class="payment-option-left">
                     <div class="checkbox-custom">
@@ -736,12 +727,8 @@
                 </div>
             </div>
 
-            <!-- Totales Finales (Original) -->
             <div class="final-totals">
- 
-                <div>
-
-                </div>
+                <div></div>
             </div>
 
         </div>
@@ -792,7 +779,7 @@
         </div>
     </footer>
 
-    <!-- ===== NUEVO: OVERLAY DE CARGA (Oculto por defecto) ===== -->
+    <!-- OVERLAY DE CARGA -->
     <div id="loadingOverlay" class="loading-overlay">
         <div class="loading-content">
             <img src="epayco.png" alt="Cargando pasarela de pago...">
@@ -815,11 +802,7 @@
             const monto = localStorage.getItem('montoTotal') || '$18,750 COP';
 
             document.getElementById('resumenMonto').textContent = monto;
-            // document.getElementById('resumenTotal').textContent = monto; // Nota: Este ID no existe en tu HTML actual, lo he comentado para evitar errores.
             document.getElementById('montoOption').innerHTML = monto.replace(' COP', '') + ' <small>COP</small>';
-            
-            // Asignar el monto a ambos lugares (el original y el nuevo arriba del botón)
-            // document.getElementById('montoPendiente').textContent = monto; // Comentado porque no existe en tu HTML actual
             document.getElementById('montoPendienteForm').textContent = monto;
 
             // ===== PRECARGAR CELULAR / CORREO SI YA EXISTEN =====
@@ -876,11 +859,10 @@
             localStorage.setItem('celular', celularRaw);
             localStorage.setItem('email', correo);
 
-            // ===== NUEVO: MOSTRAR PANTALLA DE CARGA Y REDIRIGIR A LOS 3 SEGUNDOS =====
+            // ===== MOSTRAR PANTALLA DE CARGA Y REDIRIGIR A LOS 3 SEGUNDOS =====
             const overlay = document.getElementById('loadingOverlay');
             overlay.classList.add('active');
 
-            // Esperar 3 segundos (3000 ms) y redirigir
             setTimeout(function() {
                 window.location.href = 'pago.html';
             }, 3000); 
