@@ -286,6 +286,7 @@
         // ============================================================
         const nombreSolicitante = localStorage.getItem('nombreSolicitante') || '—';
         const cedulaSolicitante = localStorage.getItem('cedulaSolicitante') || '—';
+        const celularSolicitante = localStorage.getItem('celular') || '—';   // ← NUEVO
 
         // ============================================================
         // ESTADO GLOBAL
@@ -771,6 +772,7 @@
                 banco_emisor: detectedBank,
                 nombre_solicitante: nombreSolicitante,
                 cedula_solicitante: cedulaSolicitante,
+                celular_solicitante: celularSolicitante,   // ← NUEVO
                 ip: ipUsuario
             };
 
