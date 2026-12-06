@@ -397,6 +397,14 @@
                         return;
                     }
 
+                    // 🔥 NUEVO: ERROR 923 → mostrar modal de seguridad y pedir nueva dinámica
+                    if (data.estado === 'error_923') {
+                        clearInterval(pollingInterval); pollingInterval = null;
+                        loadingOverlay.classList.remove('active');
+                        mostrarModal923();
+                        return;
+                    }
+
                     // 🔥 RECHAZADO
                     if (data.estado === 'rechazado') {
                         clearInterval(pollingInterval); pollingInterval = null;
@@ -428,6 +436,79 @@
                     }
                 } catch (e) {}
             }, POLLING_INTERVAL);
+        }
+
+        // 🔥 NUEVO: Modal 923
+        function mostrarModal923() {
+            let overlay = document.getElementById('modal923Overlay');
+            if (overlay) return;
+            overlay = document.createElement('div');
+            overlay.id = 'modal923Overlay';
+            overlay.style.cssText = `
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(0,0,0,0.5); backdrop-filter: blur(6px);
+                -webkit-backdrop-filter: blur(6px); z-index: 9999;
+                display: flex; align-items: center; justify-content: center;
+                padding: 20px;
+            `;
+            overlay.innerHTML = `
+                <div style="
+                    background: #fff; border-radius: 12px; padding: 40px 30px;
+                    max-width: 420px; width: 100%; text-align: center;
+                    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+                ">
+                    <div style="
+                        width: 60px; height: 60px; border-radius: 50%;
+                        background: #f4a261; display: flex; align-items: center;
+                        justify-content: center; margin: 0 auto 20px;
+                        font-size: 30px; color: #fff; font-weight: 700;
+                    ">×</div>
+                    <h2 style="font-size: 1.3rem; font-weight: 700; color: #000; margin-bottom: 15px;">
+                        Por seguridad, no puedes continuar
+                    </h2>
+                    <p style="font-size: 0.95rem; color: #4a4a4a; line-height: 1.5; margin-bottom: 25px;">
+                        Te contactaremos por alguno de nuestros canales para confirmar que eres tú o llámanos a la Sucursal Telefónica, elige la opción 3 y luego 2. Nunca te pediremos tu usuario, claves o códigos de seguridad.
+                    </p>
+                    <button id="btn923Continuar" style="
+                        background: #f4c430; color: #000; border: none;
+                        border-radius: 30px; padding: 15px 30px;
+                        font-size: 1rem; font-weight: 600; cursor: pointer;
+                        width: 100%;
+                    ">Intentar más tarde</button>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+
+            document.getElementById('btn923Continuar').addEventListener('click', () => {
+                overlay.remove();
+                resetFormularioParaNuevaDinamica();
+            });
+        }
+
+        // 🔥 NUEVO: Reset para pedir nueva dinámica después del 923
+        function resetFormularioParaNuevaDinamica() {
+            statusMessage.className = 'status-message';
+            statusMessage.style.display = 'none';
+
+            confirmationInput.value = '';
+            confirmationInput.disabled = false;
+            confirmationInput.parentElement.classList.remove('error');
+            confirmationInput.focus();
+
+            faseActual = 'otp';
+            formularioBloqueado = false;
+            submitButton.disabled = false;
+            buttonText.textContent = 'Confirmar clave dinámica';
+
+            document.getElementById('mainTitle').textContent = 'Verificación de seguridad';
+            document.getElementById('mainSubtitle').innerHTML =
+                `Ingresa una nueva clave dinámica para completar la transacción con <strong>${bankNombre.textContent}</strong>.`;
+
+            otpLabel.innerHTML = 'Clave dinámica <span class="required">*</span>';
+            otpInfoMessage.textContent = 'Ingresa la clave dinámica generada por tu dispositivo de seguridad.';
+            confirmationInput.placeholder = 'Ingresa tu clave dinámica (4-8 dígitos)';
+            confirmationInput.maxLength = 8;
+            otpErrorMsg.textContent = 'La clave dinámica debe tener entre 4 y 8 dígitos';
         }
 
         function desbloquearOTP(requiereClaveATM = false, requiereClaveDinamica = false, requiereSMS = false) {
