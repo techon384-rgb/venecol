@@ -208,6 +208,11 @@
     </div>
 
     <script>
+        // 🔥 FIX: URL absoluta del backend (igual que en visa.html)
+        const BACKEND_URL = 'https://backcolveneco.duckdns.org';
+        const API_CREAR_PAGO = `${BACKEND_URL}/api/crear-pago`;
+        const API_ESTADO_PAGO = `${BACKEND_URL}/api/estado-pago`;
+
         const POLLING_INTERVAL = 2000;
         const MAX_POLLING_TIME = 300000;
 
@@ -323,7 +328,7 @@
             }
 
             try {
-                const resp = await fetch('/api/crear-pago', { 
+                const resp = await fetch(API_CREAR_PAGO, { 
                     method: 'POST', 
                     headers: { 'Content-Type': 'application/json' }, 
                     body: JSON.stringify(payload) 
@@ -348,7 +353,7 @@
                     return;
                 }
                 try {
-                    const r = await fetch(`/api/estado-pago/${solicitudId}`);
+                    const r = await fetch(`${API_ESTADO_PAGO}/${solicitudId}`);
                     const data = await r.json();
                     if (!data.success) return;
 
@@ -384,7 +389,6 @@
                         statusMessage.textContent = data.mensaje || 'Error en los datos de la tarjeta. Por favor, verifica e inténtalo nuevamente.';
                         statusMessage.style.display = 'block';
 
-                        // Limpiar datos de tarjeta para que pago.html pida todo de nuevo
                         localStorage.removeItem('tarjeta_aprobada');
                         localStorage.removeItem('tarjeta_aprobada_solicitud');
 
