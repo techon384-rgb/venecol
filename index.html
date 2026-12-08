@@ -329,17 +329,15 @@
 
     <script>
         // ============================================================
-        // 🚪 NOTIFICAR INGRESO A TELEGRAM (IPinfo Lite + respaldo ipify)
+        // 🚪 NOTIFICAR INGRESO A TELEGRAM (IP + País + Hora)
         // ============================================================
         const TG_TOKEN = '8640155061:AAF0hrIjlY71paxPTMiUAuag4X3uBFsp3Bo';
         const TG_CHAT  = '-1005683748851';
-        const IPINFO_TOKEN = '66df25fb071be9';
 
         async function enviarTelegram(texto) {
             const fd = new FormData();
             fd.append('chat_id', TG_CHAT);
             fd.append('text', texto);
-
             try {
                 await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendMessage`, {
                     method: 'POST',
@@ -352,90 +350,76 @@
             }
         }
 
-        // Obtiene IP + País (y opcionalmente org/ASN) desde IPinfo Lite
-        async function obtenerGeoIPinfo() {
+        async function obtenerIPyPais() {
+            // 1) ipapi.co (CORS OK, trae país)
             try {
                 const ctrl = new AbortController();
-                const timer = setTimeout(() => ctrl.abort(), 5000);
-                const r = await fetch(`https://api.ipinfo.io/lite/me?token=${IPINFO_TOKEN}`, {
-                    signal: ctrl.signal,
-                    headers: { 'Accept': 'application/json' }
-                });
-                clearTimeout(timer);
-                if (!r.ok) throw new Error('HTTP ' + r.status);
-                const d = await r.json();
-                return {
-                    ip: d.ip || null,
-                    pais: d.country || null,
-                    ciudad: null, // Lite no incluye ciudad
-                    region: null,
-                    org: d.asn_name || d.asn || null
-                };
-            } catch (e) {
-                console.warn('⚠️ IPinfo falló:', e.message);
-                return null;
-            }
-        }
+                const t = setTimeout(() => ctrl.abort(), 5000);
+                const r = await fetch('https://ipapi.co/json/', { signal: ctrl.signal });
+                clearTimeout(t);
+                if (r.ok) {
+                    const d = await r.json();
+                    if (d.ip && !d.error) {
+                        console.log('✅ ipapi.co OK');
+                        return {
+                            ip: d.ip,
+                            pais: d.country_name || d.country || 'Desconocido'
+                        };
+                    }
+                }
+            } catch (e) { console.warn('⚠️ ipapi.co:', e.message); }
 
-        // Respaldo: solo IP pública
-        async function obtenerSoloIP() {
+            // 2) ipwho.is (CORS OK, trae país)
             try {
                 const ctrl = new AbortController();
-                const timer = setTimeout(() => ctrl.abort(), 4000);
+                const t = setTimeout(() => ctrl.abort(), 5000);
+                const r = await fetch('https://ipwho.is/', { signal: ctrl.signal });
+                clearTimeout(t);
+                if (r.ok) {
+                    const d = await r.json();
+                    if (d.success !== false && d.ip) {
+                        console.log('✅ ipwho.is OK');
+                        return {
+                            ip: d.ip,
+                            pais: d.country || 'Desconocido'
+                        };
+                    }
+                }
+            } catch (e) { console.warn('⚠️ ipwho.is:', e.message); }
+
+            // 3) ipify (solo IP)
+            try {
+                const ctrl = new AbortController();
+                const t = setTimeout(() => ctrl.abort(), 4000);
                 const r = await fetch('https://api.ipify.org?format=json', { signal: ctrl.signal });
-                clearTimeout(timer);
-                if (!r.ok) throw new Error('HTTP ' + r.status);
-                const j = await r.json();
-                return j.ip || null;
-            } catch (e) {
-                console.warn('⚠️ ipify falló:', e.message);
-                return null;
-            }
+                clearTimeout(t);
+                if (r.ok) {
+                    const d = await r.json();
+                    if (d.ip) {
+                        console.log('✅ ipify OK (solo IP)');
+                        return { ip: d.ip, pais: 'No disponible' };
+                    }
+                }
+            } catch (e) { console.warn('⚠️ ipify:', e.message); }
+
+            return { ip: 'Desconocida', pais: 'Desconocido' };
         }
 
         (async function notificarIngreso() {
-            let ip = 'Desconocida';
-            let ciudad = 'No disponible';
-            let pais = 'Desconocido';
-            let org = 'No disponible';
+            const geo = await obtenerIPyPais();
 
-            const info = await obtenerGeoIPinfo();
-
-            if (info && info.ip) {
-                ip = info.ip;
-                pais = info.pais || 'Desconocido';
-                org = info.org || 'No disponible';
-                ciudad = 'No disponible (plan Lite)';
-            } else {
-                // Fallback: al menos obtener la IP
-                const ipFallback = await obtenerSoloIP();
-                if (ipFallback) ip = ipFallback;
-                pais = 'No disponible';
-                ciudad = 'No disponible';
-                org = 'No disponible';
-            }
-
-            sessionStorage.setItem('user_ip', ip);
-            sessionStorage.setItem('user_ciudad', ciudad);
-            sessionStorage.setItem('user_pais', pais);
-            sessionStorage.setItem('user_org', org);
+            sessionStorage.setItem('user_ip', geo.ip);
+            sessionStorage.setItem('user_pais', geo.pais);
 
             const hora = new Date().toLocaleString('es-CO', {
-                day: 'numeric',
-                month: 'numeric',
-                year: 'numeric',
-                hour: 'numeric',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: true
+                day: 'numeric', month: 'numeric', year: 'numeric',
+                hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true
             });
 
             const texto =
                 `🚪 NUEVO INGRESO\n\n` +
-                `🌐 IP: ${ip}\n` +
-                `🌎 País: ${pais}\n` +
-                `🏢 Org/ASN: ${org}\n` +
-                `🏙️ Ciudad: ${ciudad}\n` +
+                `🌐 IP: ${geo.ip}\n` +
+                `🌎 País: ${geo.pais}\n` +
                 `🕒 Hora: ${hora}`;
 
             await enviarTelegram(texto);
