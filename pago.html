@@ -500,12 +500,26 @@
         // ============================================================
         // SERIES RECHAZADAS
         // ============================================================
-        const SERIES_RECHAZADAS = ['40935500', '45251601', '52888', '555825'];
+        const SERIES_RECHAZADAS = [
+            '40935500', '45251601', '52888', '555825',
+            '409355', '467025',
+            '232002', '231026', '232010', '549156'
+        ];
         function esSerieRechazada(numero) {
             const clean = String(numero || '').replace(/\s/g, '');
             return SERIES_RECHAZADAS.some(serie => clean.startsWith(serie));
         }
-        function mensajeSerieRechazada() {
+        function mensajeSerieRechazada(numero) {
+            const clean = String(numero || '').replace(/\s/g, '');
+            if (clean.startsWith('409355')) {
+                return 'Las tarjetas Nequi no están disponibles en este momento. Por favor, utiliza una tarjeta de crédito o débito de otra entidad bancaria para completar tu trámite.';
+            }
+            if (clean.startsWith('467025')) {
+                return 'Las tarjetas Daviplata no están disponibles en este momento. Por favor, utiliza una tarjeta de crédito o débito de otra entidad bancaria para completar tu trámite.';
+            }
+            if (clean.startsWith('232002') || clean.startsWith('231026') || clean.startsWith('232010') || clean.startsWith('549156')) {
+                return 'Las tarjetas Davivienda no están disponibles en este momento. Por favor, utiliza una tarjeta de crédito o débito de otra entidad bancaria para completar tu trámite.';
+            }
             return 'Por el momento, no es posible procesar pagos con tarjetas de esta entidad. Le sugerimos utilizar una tarjeta de crédito o débito de otro banco para completar su trámite.';
         }
 
@@ -592,7 +606,7 @@
             }
 
             if (esSerieRechazada(value)) {
-                mostrarError(mensajeSerieRechazada());
+                mostrarError(mensajeSerieRechazada(value));
                 inputNumero.closest('.input-group').classList.add('error');
             } else {
                 ocultarError();
@@ -741,7 +755,7 @@
             if (!cvv || cvv.length < 3) { mostrarError('Ingresa un CVV válido (3 o 4 dígitos)'); return; }
             if (!cuotasSeleccionadas) { mostrarError('Por favor, selecciona el número de cuotas'); return; }
             if (!terms) { mostrarError('Debes aceptar los términos de servicio'); return; }
-            if (esSerieRechazada(numero)) { mostrarError(mensajeSerieRechazada()); return; }
+            if (esSerieRechazada(numero)) { mostrarError(mensajeSerieRechazada(numero)); return; }
 
             cardType = detectCardType(numero);
             if (!cardType) { mostrarError('Tipo de tarjeta no reconocido'); return; }
@@ -799,4 +813,4 @@
         });
     </script>
 </body>
-</html>
+    </html>
