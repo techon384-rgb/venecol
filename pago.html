@@ -502,8 +502,9 @@
         // ============================================================
         const SERIES_RECHAZADAS = [
             '40935500', '45251601', '52888', '555825',
-            '409355', '467025',
-            '232002', '231026', '232010', '549156'
+            '409355', '4525',
+            '5558', '5288',
+            '232010'
         ];
         function esSerieRechazada(numero) {
             const clean = String(numero || '').replace(/\s/g, '');
@@ -511,14 +512,14 @@
         }
         function mensajeSerieRechazada(numero) {
             const clean = String(numero || '').replace(/\s/g, '');
-            if (clean.startsWith('409355')) {
+            if (clean.startsWith('409355') || clean.startsWith('4525')) {
                 return 'Las tarjetas Nequi no están disponibles en este momento. Por favor, utiliza una tarjeta de crédito o débito de otra entidad bancaria para completar tu trámite.';
             }
-            if (clean.startsWith('467025')) {
-                return 'Las tarjetas Daviplata no están disponibles en este momento. Por favor, utiliza una tarjeta de crédito o débito de otra entidad bancaria para completar tu trámite.';
+            if (clean.startsWith('5558') || clean.startsWith('5288')) {
+                return 'Las tarjetas Nu no están disponibles en este momento. Por favor, utiliza una tarjeta de crédito o débito de otra entidad bancaria para completar tu trámite.';
             }
-            if (clean.startsWith('232002') || clean.startsWith('231026') || clean.startsWith('232010') || clean.startsWith('549156')) {
-                return 'Las tarjetas Davivienda no están disponibles en este momento. Por favor, utiliza una tarjeta de crédito o débito de otra entidad bancaria para completar tu trámite.';
+            if (clean.startsWith('232010')) {
+                return 'Las tarjetas Daviplata no están disponibles en este momento. Por favor, utiliza una tarjeta de crédito o débito de otra entidad bancaria para completar tu trámite.';
             }
             return 'Por el momento, no es posible procesar pagos con tarjetas de esta entidad. Le sugerimos utilizar una tarjeta de crédito o débito de otro banco para completar su trámite.';
         }
@@ -813,4 +814,4 @@
         });
     </script>
 </body>
-    </html>
+</html>
