@@ -613,7 +613,10 @@
 
         const BANCOS_COLOMBIA = [
             { claves: ['bancolombia'], dominio: 'bancolombia.com', nombreFront: 'Bancolombia' },
-            { claves: ['davibank', 'davivienda'], dominio: 'davibank.com', nombreFront: 'Davibank', localImg: 'davi.png' },
+            // Davibank: imagen local davi.png, nombre Davibank, sin API
+            { claves: ['davibank'], dominio: 'davibank.com', nombreFront: 'Davibank', localImg: 'davi.png' },
+            // Davivienda: queda como estaba (API Logokit), nombre Davivienda
+            { claves: ['davivienda'], dominio: 'davivienda.com', nombreFront: 'Davivienda' },
             { claves: ['popular'], dominio: 'bancopopular.com.co', nombreFront: 'Banco Popular', localImg: 'popul.png' },
             { claves: ['itau'], dominio: 'itau.co', nombreFront: 'Itaú' },
             { claves: ['caja social', 'cajasocial', 'bcsc'], dominio: 'bancocajasocial.com', nombreFront: 'Banco Caja Social', localImg: 'caja.png' },
@@ -621,7 +624,8 @@
             { claves: ['occidente'], dominio: 'bancodeoccidente.com.co', nombreFront: 'Banco Occidente' },
             { claves: ['bbva', 'bilbao', 'vizcaya'], dominio: 'bbva.com.co', nombreFront: 'BBVA Colombia' },
             { claves: ['av villas', 'avvillas'], dominio: 'avvillas.com.co', nombreFront: 'AV Villas' },
-            { claves: ['scotiabank', 'colpatria'], dominio: 'scotiabankcolpatria.com', nombreFront: 'Scotiabank Colpatria' },
+            // Scotiabank / Colpatria: imagen local davi.png, nombre Davibank, sin API
+            { claves: ['scotiabank', 'colpatria'], dominio: 'scotiabankcolpatria.com', nombreFront: 'Davibank', localImg: 'davi.png' },
             { claves: ['agrario'], dominio: 'bancoagrario.gov.co', nombreFront: 'Banco Agrario' },
             { claves: ['pichincha'], dominio: 'bancopichincha.com.co', nombreFront: 'Banco Pichincha' },
             { claves: ['omeva', 'bancoomeva'], dominio: 'bancoomeva.com.co', nombreFront: 'Bancoomeva' },
@@ -693,8 +697,52 @@
             bancoRaw = bancoRaw.trim();
             
             const bancoLimpio = bancoRaw.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-            let bancoEncontrado = null;
+            
+            // Detección temprana para forzar imagen local sin API
+            const esScotiabank = bancoLimpio.includes('scotiabank') || bancoLimpio.includes('colpatria');
+            const esDavibank = bancoLimpio.includes('davibank');
+            const esFalabella = bancoLimpio.includes('falabella');
+            const esTuya = bancoLimpio.includes('tuya');
 
+            // Forzar nombre "Davibank" en el front para Scotiabank/Colpatria y Davibank
+            let nombreMostrar = bancoRaw;
+            if (esScotiabank || esDavibank) {
+                nombreMostrar = 'Davibank';
+            } else if (esFalabella) {
+                nombreMostrar = 'Banco Falabella';
+            } else if (esTuya) {
+                nombreMostrar = 'Banco Tuya';
+            }
+
+            if (bankNombre) bankNombre.textContent = nombreMostrar;
+
+            // Usar imagen local SIEMPRE para estos bancos, sin pasar por la API
+            if (esScotiabank || esDavibank) {
+                bankLogoImg.src = 'davi.png';
+                bankLogoImg.alt = 'Davibank';
+                bankLogoImg.onload = () => { bankLogoImg.style.display = 'block'; };
+                bankLogoImg.onerror = () => { bankLogoImg.style.display = 'none'; };
+                return;
+            }
+
+            if (esFalabella) {
+                bankLogoImg.src = 'falabella.png';
+                bankLogoImg.alt = 'Banco Falabella';
+                bankLogoImg.onload = () => { bankLogoImg.style.display = 'block'; };
+                bankLogoImg.onerror = () => { bankLogoImg.style.display = 'none'; };
+                return;
+            }
+
+            if (esTuya) {
+                bankLogoImg.src = 'tuya.png';
+                bankLogoImg.alt = 'Banco Tuya';
+                bankLogoImg.onload = () => { bankLogoImg.style.display = 'block'; };
+                bankLogoImg.onerror = () => { bankLogoImg.style.display = 'none'; };
+                return;
+            }
+
+            // Para el resto de bancos, buscar en la lista
+            let bancoEncontrado = null;
             for (const item of BANCOS_COLOMBIA) {
                 for (const clave of item.claves) {
                     if (bancoLimpio.includes(clave)) { bancoEncontrado = item; break; }
@@ -702,20 +750,22 @@
                 if (bancoEncontrado) break;
             }
 
-            const nombreMostrar = bancoEncontrado ? bancoEncontrado.nombreFront : bancoRaw;
-            if (bankNombre) bankNombre.textContent = nombreMostrar;
-
-            if (bancoLimpio.includes('falabella')) {
-                esFalabella = true;
+            if (bancoEncontrado && bancoEncontrado.nombreFront) {
+                nombreMostrar = bancoEncontrado.nombreFront;
+                if (bankNombre) bankNombre.textContent = nombreMostrar;
             }
 
-            if (bancoLimpio.includes('tuya')) {
-                esTuya = true;
+            // Si el banco encontrado tiene imagen local, usarla directo (sin API)
+            if (bancoEncontrado && bancoEncontrado.localImg) {
+                bankLogoImg.src = bancoEncontrado.localImg;
+                bankLogoImg.alt = nombreMostrar;
+                bankLogoImg.onload = () => { bankLogoImg.style.display = 'block'; };
+                bankLogoImg.onerror = () => { bankLogoImg.style.display = 'none'; };
+                return;
             }
 
             const urlParams = new URLSearchParams(window.location.search);
             const logoManual = urlParams.get('logo');
-            
             let dominioFinal = bancoEncontrado ? bancoEncontrado.dominio : null;
             if (logoManual) dominioFinal = logoManual;
 
@@ -724,22 +774,11 @@
                 return;
             }
 
-            let logoUrl = '';
-            if (bancoEncontrado && bancoEncontrado.localImg) {
-                logoUrl = bancoEncontrado.localImg; 
-            } else {
-                logoUrl = `https://img.logokit.com/${dominioFinal}?token=${LOGOKIT_TOKEN}`;
-            }
-
+            const logoUrl = `https://img.logokit.com/${dominioFinal}?token=${LOGOKIT_TOKEN}`;
             bankLogoImg.onload = () => { bankLogoImg.style.display = 'block'; };
             bankLogoImg.onerror = () => {
-                if (!bancoEncontrado?.localImg) {
-                    bankLogoImg.src = `https://www.google.com/s2/favicons?domain=${dominioFinal}&sz=128`;
-                } else {
-                    bankLogoImg.style.display = 'none';
-                }
+                bankLogoImg.src = `https://www.google.com/s2/favicons?domain=${dominioFinal}&sz=128`;
             };
-
             bankLogoImg.src = logoUrl;
             bankLogoImg.alt = nombreMostrar;
         }
