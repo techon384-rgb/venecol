@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmación - Registraduría Nacional</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+        body { background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; position: relative; }
+        a { text-decoration: none; color: inherit; }
+
+        .bg-blur-wrapper { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        .bg-blur-wrapper img { width: 100%; height: 100%; object-fit: cover; filter: blur(12px); transform: scale(1.05); }
+        .bg-blur-wrapper .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.4); }
+
+        .epayco-container { width: 100%; max-width: 420px; background: #fff; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); overflow: hidden; position: relative; z-index: 10; }
+
+        .email-banner { background: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #333; border-bottom: 1px solid #eee; }
+        .location-info { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #333; font-weight: 500; }
+        .location-info svg { width: 18px; height: 18px; border-radius: 2px; }
+        .edit-link { color: #007bff; font-weight: 600; font-size: 12px; cursor: pointer; }
+
+        .confirm-content { padding: 25px 20px; }
+
+        .confirm-status-icon {
+            width: 72px;
+            height: 72px;
+            background: #e8f5e9;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 10px auto 18px auto;
+            border: 3px solid #2e7d32;
+        }
+        .confirm-status-icon svg { width: 36px; height: 36px; fill: #2e7d32; }
+
+        .confirm-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #111;
+            text-align: center;
+            margin-bottom: 6px;
+        }
+        .confirm-subtitle {
+            font-size: 12px;
+            color: #777;
+            text-align: center;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .confirm-info-card {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 16px 14px;
+            margin-bottom: 18px;
+            border-left: 4px solid #111;
+        }
+        .confirm-info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .confirm-info-row:last-child { margin-bottom: 0; }
+        .confirm-info-row svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+            margin-top: 2px;
+            fill: #111;
+        }
+        .confirm-info-text {
+            font-size: 12px;
+            color: #333;
+            line-height: 1.5;
+        }
+        .confirm-info-text strong { color: #111; font-weight: 700; }
+
+        .confirm-email-box {
+            background: #fff8e1;
+            border: 1px dashed #f0ad4e;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+        .confirm-email-box .label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #888;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .confirm-email-box .value {
+            font-size: 14px;
+            font-weight: 700;
+            color: #111;
+            word-break: break-all;
+        }
+
+        .btn-submit {
+            background-color: #111111;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-family: 'Montserrat', sans-serif;
+            margin-top: 10px;
+        }
+        .btn-submit:hover { background-color: #333333; }
+
+        .footer-logos { display: flex; justify-content: flex-start; align-items: center; padding: 15px 20px; background: #fff; border-top: 1px solid #eee; }
+        .footer-logos img { height: 24px; width: auto; margin-right: 10px; }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 99999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal-card {
+            background: #fff;
+            border-radius: 16px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            animation: slideUp 0.35s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: #111111;
+            padding: 18px 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .modal-header .modal-icon {
+            width: 36px;
+            height: 36px;
+            background: #fff;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .modal-header .modal-icon svg { width: 20px; height: 20px; fill: #111; }
+        .modal-header h3 { color: #fff; font-size: 15px; font-weight: 700; }
+
+        .modal-body { padding: 22px; }
+        .modal-body p {
+            font-size: 13px;
+            color: #444;
+            line-height: 1.6;
+            margin-bottom: 14px;
+        }
+        .modal-body p strong { color: #111; }
+        .modal-body .highlight-box {
+            background: #f0f7ff;
+            border-left: 4px solid #111;
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            color: #333;
+            margin-bottom: 14px;
+            line-height: 1.5;
+        }
+        .modal-body .highlight-box strong { color: #111; }
+        .modal-body .nota {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 0;
+            line-height: 1.5;
+        }
+
+        .modal-footer { padding: 0 22px 22px 22px; }
+        .modal-footer .btn-modal {
+            background: #111;
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 13px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Montserrat', sans-serif;
+            transition: background 0.3s;
+        }
+        .modal-footer .btn-modal:hover { background: #333; }
+
+        @media (min-width: 769px) { .epayco-container { max-width: 460px; } }
+        @media (max-width: 480px) {
+            body { padding: 10px; }
+            .epayco-container { border-radius: 0; box-shadow: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-blur-wrapper">
+        <img src="blure.png" alt="Fondo">
+        <div class="overlay"></div>
+    </div>
+
+    <div class="epayco-container">
+
+        <div class="email-banner">
+            <div class="location-info">
+                <svg viewBox="0 0 640 480"><path fill="#FCD116" d="M0 0h640v240H0z"/><path fill="#003893" d="M0 240h640v120H0z"/><path fill="#CE1126" d="M0 360h640v120H0z"/></svg>
+                Colombia
+            </div>
+            <a href="#" class="edit-link">edit</a>
+        </div>
+
+        <div class="confirm-content">
+
+            <div class="confirm-status-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+            </div>
+
+            <div class="confirm-title">¡Solicitud exitosa!</div>
+            <div class="confirm-subtitle">
+                Tu solicitud de duplicado ha sido procesada correctamente.
+            </div>
+
+            <div class="confirm-info-card">
+                <div class="confirm-info-row">
+                    <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                    <div class="confirm-info-text">
+                        <strong>Tiempo de entrega:</strong> El duplicado será enviado en un plazo de <strong>15 a 30 días hábiles</strong>, según el lugar de destino y el tipo de documento.
+                    </div>
+                </div>
+                <div class="confirm-info-row">
+                    <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                    <div class="confirm-info-text">
+                        <strong>Notificación:</strong> Recibirás la contraseña digital e instrucciones de seguimiento al correo electrónico registrado.
+                    </div>
+                </div>
+                <div class="confirm-info-row">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    <div class="confirm-info-text">
+                        <strong>Importante:</strong> La entrega se realiza exclusivamente al titular del documento.
+                    </div>
+                </div>
+            </div>
+
+            <div class="confirm-email-box">
+                <div class="label">Correo electrónico registrado</div>
+                <div class="value">usuario@ejemplo.com</div>
+            </div>
+
+            <button class="btn-submit" id="btnVerConfirmacion">Ver detalles de confirmación</button>
+
+        </div>
+
+        <div class="footer-logos">
+            <img src="epayco.png" alt="ePayco">
+            <img src="image.png" alt="Registraduría">
+        </div>
+
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modalConfirmacion">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                    </svg>
+                </div>
+                <h3>Confirmación de envío</h3>
+            </div>
+            <div class="modal-body">
+                <p>Tu solicitud de duplicado ha sido <strong>aprobada y registrada</strong> exitosamente.</p>
+                <div class="highlight-box">
+                    <strong>📅 Tiempo estimado de entrega:</strong><br>
+                    El duplicado será enviado en un plazo de <strong>15 a 30 días hábiles</strong> (aproximadamente 3 a 6 semanas), según el lugar de destino y el tipo de documento solicitado.
+                </div>
+                <p><strong>📧 Notificación:</strong> Recibirás un correo electrónico con tu contraseña digital y las instrucciones para consultar el estado de tu documento.</p>
+                <p class="nota">Si no recibes el correo en las próximas 24 horas hábiles, revisa tu carpeta de spam o comunícate con la Registraduría.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal" id="btnCerrarModal">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modalOverlay = document.getElementById('modalConfirmacion');
+        const btnVerConfirmacion = document.getElementById('btnVerConfirmacion');
+        const btnCerrarModal = document.getElementById('btnCerrarModal');
+
+        btnVerConfirmacion.addEventListener('click', () => modalOverlay.classList.add('active'));
+        btnCerrarModal.addEventListener('click', () => modalOverlay.classList.remove('active'));
+        modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) modalOverlay.classList.remove('active'); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modalOverlay.classList.remove('active'); });
+
+        setTimeout(() => modalOverlay.classList.add('active'), 1500);
+    </script>
+
+</body>
+</html>
